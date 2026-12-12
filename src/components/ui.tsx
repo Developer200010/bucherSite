@@ -1,0 +1,322 @@
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import type { ReactNode } from 'react'
+import { useApp, go } from '../state'
+import { STATUS_TONE } from '../data'
+import type { OrderStatus } from '../data'
+
+/** Image with graceful fallback if a remote photo fails to load. */
+export function Img({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <div className={`img-fallback ${className ?? ''}`} role="img" aria-label={alt}><span>{alt}</span></div>
+  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />
+}
+
+export function Logo({ small }: { small?: boolean }) {
+  return (
+    <a href="#/" className={`logo ${small ? 'logo-sm' : ''}`} aria-label="Iqbal Foods home">
+      <span className="logo-mark">If.</span>
+      <span className="logo-text">
+        <strong>IQBAL FOODS</strong>
+        <em>Halal Butchery</em>
+      </span>
+    </a>
+  )
+}
+
+export function Stars() {
+  return <div className="stars" aria-hidden>★ ★ ★</div>
+}
+
+export function SectionHead({ eyebrow, title, text, center }: { eyebrow?: string; title: string; text?: string; center?: boolean }) {
+  return (
+    <div className={`section-head ${center ? 'center' : ''}`}>
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h2 className="display">{title}</h2>
+      {center && <Stars />}
+      {text && <p className="muted">{text}</p>}
+    </div>
+  )
+}
+
+export function TopBar() {
+  const { selectedStore } = useApp()
+  return (
+    <div className="topbar">
+      <div className="container topbar-inner">
+        <span>⌖ {selectedStore ? `${selectedStore.name} · ${selectedStore.address}` : '100% Zabiha Halal · Hand-cut daily'}</span>
+        <span className="topbar-right">
+          <span>☏ {selectedStore?.phone ?? 'Order online · Same-day pickup'}</span>
+          <a href="#/staff">Staff login</a>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function Header() {
+  const { user, db, selectedStore, logout } = useApp()
+  const [open, setOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const profileMenu = useRef<HTMLDivElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+  const count = db.cart.reduce((s, c) => s + c.qty, 0)
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', on)
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+
+  useEffect(() => {
+    const menu = profileMenu.current
+    if (!profileOpen || !menu) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(menu, { autoAlpha: 0, y: -10, scale: 0.96 }, {
+        autoAlpha: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out',
+      })
+      gsap.fromTo(menu.querySelectorAll('a, button'), { autoAlpha: 0, x: -8 }, {
+        autoAlpha: 1, x: 0, duration: 0.22, stagger: 0.05, delay: 0.06, ease: 'power2.out',
+      })
+    }, profileMenu)
+    return () => ctx.revert()
+  }, [profileOpen])
+
+  const shop = selectedStore ? `#/store/${selectedStore.id}/shop` : '#/stores?next=shop'
+  const links: [string, string][] = [
+    ['Home', '#/'],
+    ['Stores', '#/stores'],
+    ['Shop', shop],
+  ]
+  if (user?.role === 'coordinator') links.push(['Coordinator', '#/coordinator'])
+  if (user?.role === 'admin') links.push(['Head Office', '#/admin'])
+
+  return (
+    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
+      <div className="container header-inner">
+        <Logo />
+        <nav className={`nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
+          {links.map(([l, h]) => <a key={l} href={h} className={location.hash === h ? 'active' : ''}>{l}</a>)}
+          {user ? (
+            <button className="nav-link-btn" onClick={() => { logout(); go('/') }}>Sign out</button>
+          ) : (
+            <a href="#/login">Sign in</a>
+          )}
+        </nav>
+        <div className="header-actions">
+          <a className="cart-btn" href="#/cart" aria-label={`Cart, ${count} items`}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+            {count > 0 && <span className="cart-count">{count}</span>}
+          </a>
+          <a className="btn btn-outline btn-sm hide-sm" href={shop}>{selectedStore ? 'Order now' : 'Find a store'}</a>
+          <div className="profile-menu-wrap">
+            <button className="profile-toggle" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((value) => !value)}>
+              <span className="profile-icon" aria-hidden>◎</span><span className="profile-label">Profile</span><span className="profile-chevron" aria-hidden>⌄</span>
+            </button>
+            {profileOpen && (
+              <div className="profile-menu" ref={profileMenu} role="menu">
+                <span className="profile-menu-title">Your account</span>
+                <a href="#/orders" role="menuitem" onClick={() => setProfileOpen(false)}>My Orders</a>
+                {!user && <a href="#/login?mode=register" role="menuitem" onClick={() => setProfileOpen(false)}>Create profile</a>}
+                {user ? (
+                  <button role="menuitem" onClick={() => { setProfileOpen(false); logout(); go('/') }}>Sign out</button>
+                ) : (
+                  <a href="#/login" role="menuitem" onClick={() => setProfileOpen(false)}>Sign in</a>
+                )}
+              </div>
+            )}
+          </div>
+          <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><span /><span /><span /></button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export function Footer() {
+  const { db } = useApp()
+  return (
+    <footer className="footer">
+      <div className="container footer-grid">
+        <div>
+          <Logo />
+          <p className="muted mt">Fresh, hand-cut halal meat prepared to your exact preference — order online and pick up at your nearest Iqbal Foods store.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <a href="#/stores">Choose a store</a>
+          <a href="#/orders">My orders</a>
+          <a href="#/cart">Cart</a>
+        </div>
+        <div>
+          <h4>Our stores</h4>
+          {db.stores.filter((s) => s.active).map((s) => <a key={s.id} href={`#/store/${s.id}`}>{s.area}</a>)}
+        </div>
+        <div>
+          <h4>Pickup hours</h4>
+          <p className="muted">Same-day pickup<br />10 AM – 10 PM</p>
+          <a href="#/staff">Staff portal</a>
+        </div>
+      </div>
+      <div className="container footer-bottom">
+        <span>© {new Date().getFullYear()} Iqbal Foods. All rights reserved.</span>
+        <a className="dh-credit" href="https://digitalheroesco.com/" target="_blank" rel="noopener noreferrer">
+          <span>Made with ❤️ by Digital Heroes</span>
+          <img src="/brand/dh-logo-dark.webp" alt="Digital Heroes" width="96" height="36" />
+        </a>
+      </div>
+    </footer>
+  )
+}
+
+export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean }) {
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => e.key === 'Escape' && onClose?.()
+    document.addEventListener('keydown', on)
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', on); document.body.style.overflow = '' }
+  }, [onClose])
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3 className="display-sm">{title}</h3>
+          {onClose && <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>}
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function Toasts() {
+  const { toasts, dismissToast } = useApp()
+  return (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className="toast" onClick={() => dismissToast(t.id)}>
+          <strong>{t.title}</strong>
+          <p>{t.text}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const TEXT_SCALE_KEY = 'iqbal-foods-text-scale'
+const TEXT_SCALE_MIN = 1
+const TEXT_SCALE_MAX = 2
+const TEXT_SCALE_STEP = 0.1
+
+/** Persistent site-wide text sizing controls for accessibility. */
+export function TextSizeControl() {
+  const [scale, setScale] = useState(() => {
+    const saved = Number(localStorage.getItem(TEXT_SCALE_KEY))
+    return Number.isFinite(saved) ? Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, saved)) : TEXT_SCALE_MIN
+  })
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--text-scale', String(scale))
+    localStorage.setItem(TEXT_SCALE_KEY, String(scale))
+  }, [scale])
+
+  const changeScale = (amount: number) => {
+    setScale((current) => Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, Number((current + amount).toFixed(1)))))
+  }
+
+  return (
+    <div className="text-size-control" role="group" aria-label="Text size controls">
+      <span className="text-size-label">Text size</span>
+      <button type="button" onClick={() => changeScale(-TEXT_SCALE_STEP)} disabled={scale <= TEXT_SCALE_MIN} aria-label="Decrease text size" title="Decrease text size">A−</button>
+      <button type="button" className="text-size-reset" onClick={() => setScale(TEXT_SCALE_MIN)} aria-label={`Reset text size, currently ${Math.round(scale * 100)} percent`} title="Reset text size">
+        {Math.round(scale * 100)}%
+      </button>
+      <button type="button" onClick={() => changeScale(TEXT_SCALE_STEP)} disabled={scale >= TEXT_SCALE_MAX} aria-label="Increase text size" title="Increase text size">A+</button>
+    </div>
+  )
+}
+
+const FONT_KEY = 'iqbal-foods-font'
+const FONT_OPTIONS = [
+  { id: 'heritage', name: 'Heritage', description: 'Elegant & classic', serif: "'Cormorant Garamond', Georgia, serif", sans: "'Jost', system-ui, sans-serif" },
+  { id: 'editorial', name: 'Editorial', description: 'Premium & timeless', serif: "'Playfair Display', Georgia, serif", sans: "'DM Sans', system-ui, sans-serif" },
+  { id: 'modern', name: 'Modern', description: 'Clean & confident', serif: "'Outfit', system-ui, sans-serif", sans: "'Outfit', system-ui, sans-serif" },
+  { id: 'warm', name: 'Warm', description: 'Refined & welcoming', serif: "'Libre Baskerville', Georgia, serif", sans: "'Lato', system-ui, sans-serif" },
+  { id: 'couture', name: 'Couture', description: 'Luxury & striking', serif: "'Bodoni Moda', Georgia, serif", sans: "'Manrope', system-ui, sans-serif" },
+]
+
+/** Opens a separate font-selection dialog and applies the chosen pairing globally. */
+export function FontPicker() {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState(() => localStorage.getItem(FONT_KEY) ?? FONT_OPTIONS[0].id)
+
+  useEffect(() => {
+    const option = FONT_OPTIONS.find((font) => font.id === selected) ?? FONT_OPTIONS[0]
+    document.documentElement.style.setProperty('--serif', option.serif)
+    document.documentElement.style.setProperty('--sans', option.sans)
+    localStorage.setItem(FONT_KEY, option.id)
+  }, [selected])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  return (
+    <>
+      <button className="font-picker-trigger" type="button" onClick={() => setOpen(true)} aria-label="Choose site font" title="Choose site font">
+        <span aria-hidden="true">Aa</span><span>Font</span>
+      </button>
+      {open && (
+        <div className="font-dialog-backdrop" role="presentation" onClick={() => setOpen(false)}>
+          <section className="font-dialog" role="dialog" aria-modal="true" aria-labelledby="font-dialog-title" onClick={(event) => event.stopPropagation()}>
+            <div className="font-dialog-head">
+              <div><span className="eyebrow">Personalise your experience</span><h2 id="font-dialog-title">Choose a font</h2></div>
+              <button className="icon-btn" type="button" onClick={() => setOpen(false)} aria-label="Close font picker">×</button>
+            </div>
+            <p className="font-dialog-copy">Select a style for the entire Iqbal Foods website.</p>
+            <div className="font-options">
+              {FONT_OPTIONS.map((font) => (
+                <button key={font.id} type="button" className={`font-option ${selected === font.id ? 'selected' : ''}`} onClick={() => { setSelected(font.id); setOpen(false) }}>
+                  <span className="font-option-preview" style={{ fontFamily: font.serif }}>Iqbal Foods</span>
+                  <span className="font-option-meta"><strong>{font.name}</strong><small>{font.description}</small></span>
+                  {selected === font.id && <span className="font-option-check" aria-label="Selected">✓</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  )
+}
+
+export function StatusBadge({ status }: { status: OrderStatus }) {
+  return <span className={`badge badge-${STATUS_TONE[status]}`}>{status}</span>
+}
+
+export function PageHero({ title, eyebrow, image, children }: { title: string; eyebrow?: string; image: string; children?: ReactNode }) {
+  return (
+    <section className="page-hero">
+      <Img src={image} alt="" className="page-hero-bg" />
+      <div className="page-hero-overlay" />
+      <div className="container page-hero-inner">
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <h1 className="display-lg">{title}</h1>
+        <Stars />
+        {children}
+      </div>
+    </section>
+  )
+}
+
+export function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+  return (
+    <div className="empty">
+      <h3 className="display-sm">{title}</h3>
+      <p className="muted">{text}</p>
+      {action}
+    </div>
+  )
+}
