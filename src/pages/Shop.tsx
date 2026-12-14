@@ -3,6 +3,7 @@ import { useApp, useRoute, go } from '../state'
 import { CATEGORIES, IMG, fetchBcPrice, kg, money, uid } from '../data'
 import type { Product, Store } from '../data'
 import { Empty, Img } from '../components/ui'
+import { announceAdded } from '../components/CartDrawer'
 
 export function ProductCard({ product: p, storeId }: { product: Product; storeId: string }) {
   const href = `#/store/${storeId}/product/${p.id}`
@@ -201,12 +202,13 @@ export function ProductPage({ store, productId }: { store: Store; productId: str
   const lineTotal = price ? price * weight * qty : 0
 
   const addToCart = () => {
-    app.addToCart({
+    const item = {
       key: uid(), productId: p.id, name: p.name, image: p.image, sku: p.sku, weight, cut,
       cleaning: cleaning.label, cleaningLoss: cleaning.loss, portion, qty,
       unitPrice: +((price ?? 0) * weight).toFixed(2), ackWeight: true, ackCleaning: true,
-    })
-    go('/cart')
+    }
+    app.addToCart(item)
+    announceAdded(item)
   }
 
   return (

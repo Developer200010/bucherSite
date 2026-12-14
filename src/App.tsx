@@ -10,6 +10,7 @@ import { Cart, Checkout, MyOrders, OrderDetail } from './pages/Orders'
 import Coordinator from './pages/Coordinator'
 import Admin from './pages/Admin'
 import ScrollFx from './components/ScrollFx'
+import { CartUI } from './components/CartDrawer'
 
 function Routes() {
   const { parts } = useRoute()
@@ -55,6 +56,7 @@ function Shell() {
       <TextSizeControl />
       <FontPicker />
       <ThemePicker />
+      <CartUI />
       <ScrollFx routeKey={`${path}?${query.toString()}`} />
     </>
   )

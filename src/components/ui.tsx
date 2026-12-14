@@ -58,12 +58,11 @@ export function TopBar() {
 const ROLE_LABEL = { customer: 'Customer', owner: 'Shop owner', coordinator: 'Coordinator', admin: 'Head Office' } as const
 
 export function Header() {
-  const { user, db, selectedStore, logout } = useApp()
+  const { user, logout } = useApp()
   const [open, setOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileMenu = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
-  const count = db.cart.reduce((s, c) => s + c.qty, 0)
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
@@ -85,7 +84,6 @@ export function Header() {
     return () => ctx.revert()
   }, [profileOpen])
 
-  const shop = selectedStore ? `#/store/${selectedStore.id}/shop` : '#/stores?next=shop'
   const links: [string, string][] = [
     ['Home', '#/'],
     ['Stores', '#/stores'],
@@ -104,11 +102,6 @@ export function Header() {
         </nav>
         <div className="header-actions">
           <SearchTrigger />
-          <a className="cart-btn" href="#/cart" aria-label={`Cart, ${count} items`}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
-            {count > 0 && <span className="cart-count">{count}</span>}
-          </a>
-          <a className="btn btn-outline btn-sm hide-sm" href={shop}>{selectedStore ? 'Order now' : 'Find a store'}</a>
           {user ? (
             <div className="profile-menu-wrap">
               <button className="profile-toggle" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((value) => !value)}>
