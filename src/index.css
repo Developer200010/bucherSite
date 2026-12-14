@@ -787,9 +787,10 @@ option { background: var(--bg); }
 .footer-grid a { display: block; font-size: 0.9rem; color: var(--muted); padding: 4px 0; }
 .footer-grid a:hover { color: var(--text); }
 .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
-.dh-credit { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); transition: color 0.2s; }
+.dh-credit { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); letter-spacing: 0.04em; transition: color 0.2s, opacity 0.2s; }
 .dh-credit:hover { color: var(--text); }
-.dh-credit img { height: 30px; width: auto; }
+.dh-credit img { height: 34px; width: auto; opacity: 0.9; transition: opacity 0.2s; }
+.dh-credit:hover img { opacity: 1; }
 
 /* ============ Utilities ============ */
 .row { display: flex; align-items: center; }

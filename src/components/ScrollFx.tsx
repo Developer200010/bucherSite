@@ -37,7 +37,6 @@ const BATCH_ITEMS = [
   '.page-title',
   '.tabs',
   '.footer-grid > div',
-  '.footer-bottom',
 ].join(',')
 
 /** Large images revealed with a clip-path wipe + inner zoom-out. */
