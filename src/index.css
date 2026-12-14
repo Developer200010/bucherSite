@@ -589,7 +589,9 @@ option { background: var(--bg); }
 .auth-media-copy { position: absolute; left: 56px; bottom: 56px; right: 56px; z-index: 1; }
 .auth-panel { display: grid; place-items: center; padding: 56px 24px; }
 .auth-box { width: min(440px, 100%); }
-.tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+.auth-box > .display { white-space: nowrap; font-size: clamp(1.5rem, 2.8vw, 2.3rem); }
+.tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
 .tabs button { padding: 12px 0; font-size: 0.74rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs button.active { color: var(--text); border-color: var(--gold); }
 .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
@@ -1111,3 +1113,13 @@ option { background: var(--bg); }
   .search-panel { max-height: 100vh; height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Search category tiles */
+.sr-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.sr-cat { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 6px 12px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); text-align: center; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.sr-cat:hover, .sr-cat:focus-visible { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.07); transform: translateY(-2px); }
+.sr-cat-img { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 4px; }
+.sr-cat-img img, .sr-cat-img .img-fallback { width: 100%; height: 100%; object-fit: contain; transition: transform 0.4s ease; }
+.sr-cat:hover .sr-cat-img img { transform: scale(1.06); }
+.sr-cat-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+@media (max-width: 640px) { .sr-cats { grid-template-columns: repeat(3, 1fr); } }

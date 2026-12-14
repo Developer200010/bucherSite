@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { useApp } from '../state'
-import { CATEGORIES, money } from '../data'
+import { HOME_CATEGORY_CARDS, money } from '../data'
 import type { Product, Store } from '../data'
 import { Img } from './ui'
 
@@ -104,7 +104,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
   const results = useMemo(() => {
     if (!tokens.length) return null
     const stores = activeStores.filter((s) => matches([s.name, s.area, s.address, s.description ?? '', ...(s.categories ?? [])].join(' '), tokens))
-    const cats = CATEGORIES.filter((c) => matches(c, tokens))
+    const cats = HOME_CATEGORY_CARDS.filter((c) => matches(c.label, tokens))
     const products = db.products
       .map((p) => ({ p, at: storesFor(p) }))
       .filter(({ p, at }) => at.length && matches([p.name, p.category, p.description, p.tag ?? '', ...p.cuts].join(' '), tokens))
@@ -140,7 +140,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
 
   const firstHref = results
     ? (results.stores[0] && `#/store/${results.stores[0].id}/shop`)
-      || (results.cats[0] && catHref(results.cats[0]))
+      || (results.cats[0]?.category && catHref(results.cats[0].category))
       || (results.products[0] && `#/store/${bestStore(results.products[0].at).id}/product/${results.products[0].p.id}`)
     : null
   const onSubmit = (e: FormEvent) => {
@@ -178,7 +178,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
               )}
               <section className="sr-group sr-item">
                 <h4>Browse categories</h4>
-                <div className="sr-chips">{CATEGORIES.map((c) => <a key={c} className="sr-chip" href={catHref(c)} onClick={() => pick(c)}>{c}</a>)}</div>
+                <CategoryTiles cards={HOME_CATEGORY_CARDS} catHref={catHref} onPick={pick} onSearch={setQ} />
               </section>
               <section className="sr-group">
                 <h4 className="sr-item">Our stores</h4>
@@ -192,8 +192,8 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
           ) : total === 0 ? (
             <div className="search-empty sr-item">
               <strong>No results for “{term}”</strong>
-              <p className="muted">Check the spelling, or try a category like Beef, Lamb or Chicken.</p>
-              <div className="sr-chips">{CATEGORIES.map((c) => <a key={c} className="sr-chip" href={catHref(c)} onClick={() => pick(c)}>{c}</a>)}</div>
+              <p className="muted">Check the spelling, or browse a category below.</p>
+              <CategoryTiles cards={HOME_CATEGORY_CARDS} catHref={catHref} onPick={pick} onSearch={setQ} />
             </div>
           ) : (
             <>
@@ -203,7 +203,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
               )}
               {results.cats.length > 0 && (
                 <section className="sr-group"><h4 className="sr-item">Categories</h4>
-                  <div className="sr-chips">{results.cats.map((c) => <a key={c} className="sr-chip sr-item" href={catHref(c)} onClick={() => pick()}>{c}</a>)}</div></section>
+                  <CategoryTiles cards={results.cats} catHref={catHref} onPick={() => pick()} onSearch={setQ} /></section>
               )}
               {results.products.length > 0 && (
                 <section className="sr-group"><h4 className="sr-item">Products <span>{results.products.length}</span></h4>
@@ -213,6 +213,24 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+type CategoryCard = (typeof HOME_CATEGORY_CARDS)[number]
+
+/** Image tiles for categories. "Mince" is a cut, not a catalogue category, so it searches for mince across products. */
+function CategoryTiles({ cards, catHref, onPick, onSearch }: {
+  cards: readonly CategoryCard[]; catHref: (c: string) => string; onPick: (label?: string) => void; onSearch: (q: string) => void
+}) {
+  return (
+    <div className="sr-cats">
+      {cards.map((card) => {
+        const body = (<><span className="sr-cat-img"><Img src={card.image} alt="" /></span><span className="sr-cat-label">{card.label}</span></>)
+        return card.category
+          ? <a key={card.label} className="sr-cat sr-item" href={catHref(card.category)} onClick={() => onPick(card.label)}>{body}</a>
+          : <button key={card.label} type="button" className="sr-cat sr-item" onClick={() => onSearch(card.label)}>{body}</button>
+      })}
     </div>
   )
 }
