@@ -2,17 +2,25 @@ import { useApp } from '../state'
 import { HOME_CATEGORY_CARDS, IMG, PICKUP_WINDOWS } from '../data'
 import { Img, SectionHead, Stars } from '../components/ui'
 import HowItWorks from '../components/HowItWorks'
+import OurFarm from '../components/OurFarm'
 
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
 
+import heroImg1 from '../assets/hero-carouselimg/Gemini_Generated_Image_xbrbr1xbrbr1xbrb.png'
+import heroImg2 from '../assets/hero-carouselimg/Gemini_Generated_Image_xbrbr1xbrbr1xbrb (1).png'
+import heroImg3 from '../assets/hero-carouselimg/Gemini_Generated_Image_xbrbr1xbrbr1xbrb (2).png'
+import heroImg4 from '../assets/hero-carouselimg/Gemini_Generated_Image_xbrbr1xbrbr1xbrb (3).png'
+import heroImg5 from '../assets/hero-carouselimg/Gemini_Generated_Image_xbrbr1xbrbr1xbrb (4).png'
+
 const SLIDE_MS = 3000
 
 const SLIDES = [
-  { img: IMG.hero, alt: 'Fresh hand-cut halal meat', title: ['Fresh Cut.', 'Your Way.'], sub: 'Hand-cut halal meat · Prepared to order · Same-day pickup' },
-  { img: IMG.rawBeef, alt: 'Premium halal beef', title: ['Premium', 'Halal Beef'], sub: 'Steaks, boneless cubes & mince · Cut fresh at the counter' },
-  { img: IMG.chicken, alt: 'Fresh halal chicken', title: ['Farm-Fresh', 'Chicken'], sub: 'Whole, curry cut or boneless · Cleaned the way you like' },
-  { img: IMG.fish, alt: 'Fresh fish', title: ['Fresh Fish,', 'Cleaned to Order'], sub: 'Filleted, steaked or whole · Ready for same-day pickup' },
+  { img: heroImg1, alt: 'Fresh hand-cut halal meat', title: ['Fresh Cut.', 'Your Way.'], sub: 'Hand-cut halal meat · Prepared to order · Same-day pickup' },
+  { img: heroImg2, alt: 'Premium halal beef', title: ['Premium', 'Halal Beef'], sub: 'Steaks, boneless cubes & mince · Cut fresh at the counter' },
+  { img: heroImg3, alt: 'Fresh halal goat and lamb', title: ['Tender', 'Goat & Lamb'], sub: 'Chops, curry cut & bone-in · Cut fresh at the counter' },
+  { img: heroImg4, alt: 'Fresh halal chicken', title: ['Farm-Fresh', 'Chicken'], sub: 'Whole, curry cut or boneless · Cleaned the way you like' },
+  { img: heroImg5, alt: 'Butcher preparing fresh halal meat', title: ['Hand-Cut', 'By Our Butchers'], sub: 'Prepared to order · Wrapped fresh for same-day pickup' },
 ]
 
 const jump = (id: string) => (e: MouseEvent) => {
@@ -103,6 +111,9 @@ export default function Home() {
 
       {/* HOW IT WORKS */}
       <HowItWorks />
+
+      {/* OUR FARM */}
+      <OurFarm shopHref={shopHref} />
 
       {/* OUR STORY */}
       <section className="section">
