@@ -1,8 +1,14 @@
 import { useApp } from '../state'
-import { HOME_CATEGORY_CARDS, IMG, PICKUP_WINDOWS } from '../data'
+import { HOME_CATEGORY_CARDS, PICKUP_WINDOWS } from '../data'
 import { Img, SectionHead, Stars } from '../components/ui'
 import HowItWorks from '../components/HowItWorks'
 import OurFarm from '../components/OurFarm'
+import OurStory from '../components/OurStory'
+import footerUp from '../assets/footer-up.webp'
+import mosaicButcher from '../assets/random-section/butcher-counter.webp'
+import mosaicCuts from '../assets/random-section/cuts-on-paper.webp'
+import mosaicTrim from '../assets/random-section/trim-and-weigh.webp'
+import mosaicPickup from '../assets/random-section/wrapped-pickup.webp'
 
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
@@ -116,31 +122,17 @@ export default function Home() {
       <OurFarm shopHref={shopHref} />
 
       {/* OUR STORY */}
-      <section className="section">
-        <div className="container split">
-          <div>
-            <span className="eyebrow">Our story</span>
-            <h2 className="display">A Neighbourhood<br />Halal Butcher</h2>
-            <p className="muted lead">
-              Iqbal Foods brings the care of a traditional butcher counter online. Choose your store,
-              pick the cut, weight, cleaning and portion size you want, and our butchers prepare it fresh
-              for pickup the same day — no queues, no guesswork.
-            </p>
-            <a className="link-underline" href="#/stores">Discover our stores</a>
-          </div>
-          <div className="split-media"><Img src={IMG.heritage} alt="Butcher counter" /></div>
-        </div>
-      </section>
+      <OurStory />
 
       <section className="mosaic">
-        <div className="mosaic-big"><Img src={IMG.steak} alt="Premium beef steak" /></div>
+        <div className="mosaic-big"><Img src={mosaicButcher} alt="Butcher hand-cutting fresh steaks and lamb chops at the counter" /></div>
         <div className="mosaic-grid">
-          <div className="mosaic-img"><Img src={IMG.rawBeef} alt="Fresh beef" /></div>
-          <div className="mosaic-card"><h3 className="display-sm">Cut to Order</h3><p>Curry cut, boneless cubes, steaks or mince — every order is cut by hand to your exact selection.</p><a className="link-underline dark" href={shopHref}>Browse cuts</a></div>
-          <div className="mosaic-card"><h3 className="display-sm">Cleaned Your Way</h3><p>Choose your trim or cleaning. We show the estimated weight after cleaning before you order.</p><a className="link-underline dark" href="#/" onClick={jump('how')}>Learn more</a></div>
-          <div className="mosaic-img"><Img src={IMG.plated} alt="Prepared meat" /></div>
-          <div className="mosaic-img"><Img src={IMG.spices} alt="Spices" /></div>
-          <div className="mosaic-card"><h3 className="display-sm">Ready When You Are</h3><p>Pick a two-hour pickup window. We'll text you when your order is being prepared and when it's ready.</p><a className="link-underline dark" href="#/" onClick={jump('pickup')}>Pickup times</a></div>
+          <div className="mosaic-img"><Img src={mosaicCuts} alt="Goat curry cut, beef cubes, steaks and mince laid out on butcher paper" /></div>
+          <div className="mosaic-card"><h3 className="display-sm">Cut to Order</h3><p>Curry cut, boneless cubes, steaks or mince. Every order is cut by hand at the counter to your exact selection.</p><a className="link-underline dark" href={shopHref}>Browse cuts</a></div>
+          <div className="mosaic-card"><h3 className="display-sm">Cleaned Your Way</h3><p>Choose your trim or cleaning. We weigh and trim by hand, and show the estimated weight after cleaning before you order.</p><a className="link-underline dark" href="#/" onClick={jump('how')}>Learn more</a></div>
+          <div className="mosaic-img"><Img src={mosaicTrim} alt="Butcher trimming lamb chops beside a scale, with fresh chicken on the board" /></div>
+          <div className="mosaic-img"><Img src={mosaicPickup} alt="Paper-wrapped orders and a paper bag ready for pickup" /></div>
+          <div className="mosaic-card"><h3 className="display-sm">Wrapped &amp; Ready to Collect</h3><p>Pick a two-hour pickup window. We wrap your order fresh and text you when it's being prepared and when it's ready.</p><a className="link-underline dark" href="#/" onClick={jump('pickup')}>Pickup times</a></div>
         </div>
       </section>
 
@@ -156,7 +148,7 @@ export default function Home() {
 
       {/* CTA */}
       <section className="cta">
-        <Img src={IMG.skewers} alt="" className="cta-bg" />
+        <Img src={footerUp} alt="" className="cta-bg" />
         <div className="hero-overlay" />
         <div className="cta-inner">
           <h2 className="display-lg">Skip the Queue</h2>
