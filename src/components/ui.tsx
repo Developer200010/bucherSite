@@ -57,17 +57,52 @@ export function TopBar() {
 
 const ROLE_LABEL = { customer: 'Customer', owner: 'Shop owner', coordinator: 'Coordinator', admin: 'Head Office' } as const
 
+/** Scroll to a home-page section. From any other page, go home first and wait for the section to mount. */
+function goToSection(id: string) {
+  const scroll = () => {
+    const el = document.getElementById(id)
+    if (!el) return false
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' })
+    return true
+  }
+  const onHome = location.hash === '' || location.hash === '#/' || location.hash === '#'
+  if (onHome && scroll()) return
+  location.hash = '#/'
+  let tries = 0
+  const t = window.setInterval(() => {
+    // wait past the route-change scroll reset and ScrollTrigger refresh
+    if (++tries > 3 && scroll()) window.clearInterval(t)
+    else if (tries > 30) window.clearInterval(t)
+  }, 150)
+}
+
 export function Header() {
   const { user, logout } = useApp()
   const [open, setOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileMenu = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const [farmInView, setOnFarm] = useState(false)
+  const onFarm = farmInView && (location.hash === '#/' || location.hash === '')
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', on)
-    return () => window.removeEventListener('scroll', on)
+    const on = () => {
+      setScrolled(window.scrollY > 40)
+      // "Our Farm" is active while the farm section covers the middle of the screen
+      const farm = document.getElementById('farm')
+      const r = farm?.getBoundingClientRect()
+      const mid = window.innerHeight / 2
+      setOnFarm(!!r && r.top <= mid && r.bottom >= mid)
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('hashchange', on)
+    window.addEventListener('resize', on)
+    return () => {
+      window.removeEventListener('scroll', on)
+      window.removeEventListener('hashchange', on)
+      window.removeEventListener('resize', on)
+    }
   }, [])
 
   useEffect(() => {
@@ -87,6 +122,7 @@ export function Header() {
   const links: [string, string][] = [
     ['Home', '#/'],
     ['Stores', '#/stores'],
+    ['Our Farm', '#farm'],
   ]
   if (user?.role === 'coordinator') links.push(['Coordinator', '#/coordinator'])
   if (user?.role === 'admin') links.push(['Head Office', '#/admin'])
@@ -97,7 +133,9 @@ export function Header() {
       <div className="container header-inner">
         <Logo />
         <nav className={`nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
-          {links.map(([l, h]) => <a key={l} href={h} className={location.hash === h ? 'active' : ''}>{l}</a>)}
+          {links.map(([l, h]) => h === '#farm'
+            ? <a key={l} href="#/" className={onFarm ? 'active' : ''} onClick={(e) => { e.preventDefault(); goToSection('farm') }}>{l}</a>
+            : <a key={l} href={h} className={(h === '#/' ? (location.hash === '#/' || location.hash === '') && !onFarm : location.hash === h) ? 'active' : ''}>{l}</a>)}
           {!user && <a href="#/get-started" className="nav-only-mobile">Get started</a>}
         </nav>
         <div className="header-actions">
