@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  SEED_BUTCHERS, SEED_PRODUCTS, SEED_STORES, SEED_USERS, PICKUP_WINDOWS,
+  SEED_BUTCHERS, SEED_PRODUCTS, SEED_STORES, SEED_USERS, PICKUP_WINDOWS, PLATFORM_COMMISSION,
   todayISO, uid,
 } from './data'
 import type { Butcher, CartItem, Order, OrderStatus, Product, SmsLog, Store, User } from './data'
@@ -58,7 +58,9 @@ function initialDB(): DB {
         const saved = stored.stores.find((s) => s.id === seed.id)
         return saved ? { ...seed, ...saved, name: seed.name, rating: saved.rating ?? seed.rating, description: saved.description ?? seed.description } : seed
       })
-      return { ...stored, stores: [...stores, ...stored.stores.filter((s) => !seededIds.has(s.id))] }
+      const userIds = new Set(stored.users.map((u) => u.id))
+      const users = [...stored.users, ...SEED_USERS.filter((u) => !userIds.has(u.id))]
+      return { ...stored, users, stores: [...stores, ...stored.stores.filter((s) => !seededIds.has(s.id))] }
     }
   } catch { /* ignore corrupt storage */ }
   return {
@@ -75,7 +77,10 @@ function useStoreValue() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const otpRef = useRef<Record<string, string>>({})
 
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(db)) }, [db])
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(db)) }
+    catch { console.warn('Iqbal Foods: local storage is full — recent changes are kept for this session only.') }
+  }, [db])
 
   const toast = useCallback((title: string, text: string) => {
     const t = { id: uid(), title, text }
@@ -113,8 +118,15 @@ function useStoreValue() {
   const selectedStore = db.stores.find((s) => s.id === db.selectedStoreId) ?? null
 
   const isAvailable = useCallback(
-    (storeId: string, productId: string) => !(db.unavailable[storeId] ?? []).includes(productId),
-    [db.unavailable],
+    (storeId: string, productId: string) => {
+      if ((db.unavailable[storeId] ?? []).includes(productId)) return false
+      // Owner-run shops only list products from the categories they sell.
+      const cats = db.stores.find((s) => s.id === storeId)?.categories
+      if (!cats?.length) return true
+      const product = db.products.find((p) => p.id === productId)
+      return !!product && cats.includes(product.category)
+    },
+    [db.unavailable, db.stores, db.products],
   )
 
   const updateOrder = (id: string, fn: (o: Order) => Order) =>
@@ -167,6 +179,23 @@ function useStoreValue() {
       return u ?? null
     },
     logout: () => setDb((d) => ({ ...d, sessionUserId: null })),
+    emailTaken: (email: string) => db.users.some((u) => u.role !== 'customer' && u.email.toLowerCase() === email.trim().toLowerCase()),
+
+    // ----- Shop owner -----
+    /** Creates the owner account and their shop in one step, then signs the owner in. */
+    registerOwner(owner: { name: string; email: string; phone: string; password: string }, shop: Omit<Store, 'id' | 'ownerId' | 'active' | 'paused' | 'commissionRate' | 'onboardedAt'>): Store {
+      const base = shop.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop'
+      let id = base
+      for (let n = 2; db.stores.some((s) => s.id === id); n++) id = `${base}-${n}`
+      const userId = uid()
+      const store: Store = { ...shop, id, ownerId: userId, active: true, paused: false, commissionRate: PLATFORM_COMMISSION, onboardedAt: Date.now() }
+      const user: User = { id: userId, name: owner.name, email: owner.email.trim(), phone: owner.phone, password: owner.password, role: 'owner', storeId: id }
+      setDb((d) => ({
+        ...d, users: [...d.users, user], stores: [...d.stores, store],
+        unavailable: { ...d.unavailable, [id]: [] }, sessionUserId: userId,
+      }))
+      return store
+    },
 
     // ----- Store & cart -----
     selectStore: (id: string) => setDb((d) => ({ ...d, selectedStoreId: id, cart: d.selectedStoreId === id ? d.cart : [] })),

@@ -1,8 +1,10 @@
 import { AppProvider, useRoute } from './state'
 import { Footer, Header, Toasts, TopBar, Empty, TextSizeControl, FontPicker } from './components/ui'
 import Home from './pages/Home'
-import { Login, StaffLogin } from './pages/Auth'
-import { StoreGate, StoreHome, StoreSelect } from './pages/Stores'
+import { GetStarted, Login, OwnerLogin, StaffLogin } from './pages/Auth'
+import OwnerOnboarding from './pages/OwnerOnboarding'
+import OwnerDashboard from './pages/OwnerDashboard'
+import { StoreGate, StoreSelect } from './pages/Stores'
 import { Collection, ProductPage } from './pages/Shop'
 import { Cart, Checkout, MyOrders, OrderDetail } from './pages/Orders'
 import Coordinator from './pages/Coordinator'
@@ -17,14 +19,16 @@ function Routes() {
     case '': return <Home />
     case 'login': return <Login />
     case 'staff': return <StaffLogin />
+    case 'get-started': return <GetStarted />
+    case 'owner':
+      return b === 'onboard' ? <OwnerOnboarding /> : b === 'login' ? <OwnerLogin /> : <OwnerDashboard />
     case 'stores': return <StoreSelect />
     case 'store':
       return (
         <StoreGate storeId={b}>
           {(store) =>
-            c === 'shop' ? <Collection key={store.id} store={store} />
-              : c === 'product' && d ? <ProductPage key={d} store={store} productId={d} />
-              : <StoreHome store={store} />}
+            c === 'product' && d ? <ProductPage key={d} store={store} productId={d} />
+              : <Collection key={store.id} store={store} />}
         </StoreGate>
       )
     case 'cart': return <Cart />
@@ -40,7 +44,7 @@ function Routes() {
 
 function Shell() {
   const { parts, path, query } = useRoute()
-  const bare = parts[0] === 'login' || parts[0] === 'staff'
+  const bare = parts[0] === 'login' || parts[0] === 'staff' || (parts[0] === 'owner' && (parts[1] === 'onboard' || parts[1] === 'login'))
   return (
     <>
       {!bare && <TopBar />}

@@ -5,7 +5,7 @@ import goatHomeImage from './assets/hero-img/goat.png'
 import lambHomeImage from './assets/hero-img/lamb.png'
 import minceHomeImage from './assets/hero-img/mince.png'
 
-export type Role = 'customer' | 'coordinator' | 'admin'
+export type Role = 'customer' | 'coordinator' | 'admin' | 'owner'
 
 export type OrderStatus =
   | 'New'
@@ -34,8 +34,8 @@ export interface User {
   phone: string
   email: string
   role: Role
-  storeId?: string // coordinators only
-  password?: string // staff demo accounts only
+  storeId?: string // coordinators: assigned store · owners: owned store
+  password?: string // staff & shop-owner demo accounts only
 }
 
 export interface Store {
@@ -51,7 +51,17 @@ export interface Store {
   image: string
   rating?: number
   description?: string
+  // ----- Shop-owner fields (independent shop model) -----
+  ownerId?: string
+  logo?: string // data URL or remote URL
+  gallery?: string[] // landing-page images; first is the cover
+  categories?: Category[] // categories the shop sells; undefined = all
+  commissionRate?: number // platform commission, 0..1
+  onboardedAt?: number
 }
+
+/** Default platform commission charged on each completed order. */
+export const PLATFORM_COMMISSION = 0.02
 
 export interface CleaningOption {
   label: string
@@ -190,6 +200,8 @@ export const SEED_STORES: Store[] = [
     active: true,
     paused: false,
     image: IMG.heritage,
+    ownerId: 'u-owner',
+    commissionRate: PLATFORM_COMMISSION,
     rating: 4.9,
     description: 'Our neighbourhood counter for hand-cut halal meat, everyday cuts and same-day pickup.',
   },
@@ -329,6 +341,7 @@ export const SEED_USERS: User[] = [
   { id: 'u-admin', name: 'Head Office', phone: '', email: 'admin@iqbalfoods.demo', role: 'admin', password: 'admin123' },
   { id: 'u-coord-1', name: 'Thorncliffe Coordinator', phone: '', email: 'thorncliffe@iqbalfoods.demo', role: 'coordinator', storeId: 'thorncliffe', password: 'coord123' },
   { id: 'u-coord-2', name: 'Mississauga Coordinator', phone: '', email: 'mississauga@iqbalfoods.demo', role: 'coordinator', storeId: 'mississauga', password: 'coord123' },
+  { id: 'u-owner', name: 'Iqbal Demo Owner', phone: '+14165550100', email: 'owner@iqbalfoods.demo', role: 'owner', storeId: 'thorncliffe', password: 'owner123' },
 ]
 
 export const SEED_BUTCHERS: Butcher[] = [

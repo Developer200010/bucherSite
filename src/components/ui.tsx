@@ -54,6 +54,8 @@ export function TopBar() {
   )
 }
 
+const ROLE_LABEL = { customer: 'Customer', owner: 'Shop owner', coordinator: 'Coordinator', admin: 'Head Office' } as const
+
 export function Header() {
   const { user, db, selectedStore, logout } = useApp()
   const [open, setOpen] = useState(false)
@@ -90,6 +92,7 @@ export function Header() {
   ]
   if (user?.role === 'coordinator') links.push(['Coordinator', '#/coordinator'])
   if (user?.role === 'admin') links.push(['Head Office', '#/admin'])
+  if (user?.role === 'owner') links.push(['My Shop', '#/owner'])
 
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
@@ -97,11 +100,7 @@ export function Header() {
         <Logo />
         <nav className={`nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
           {links.map(([l, h]) => <a key={l} href={h} className={location.hash === h ? 'active' : ''}>{l}</a>)}
-          {user ? (
-            <button className="nav-link-btn" onClick={() => { logout(); go('/') }}>Sign out</button>
-          ) : (
-            <a href="#/login">Sign in</a>
-          )}
+          {!user && <a href="#/get-started" className="nav-only-mobile">Get started</a>}
         </nav>
         <div className="header-actions">
           <a className="cart-btn" href="#/cart" aria-label={`Cart, ${count} items`}>
@@ -109,23 +108,30 @@ export function Header() {
             {count > 0 && <span className="cart-count">{count}</span>}
           </a>
           <a className="btn btn-outline btn-sm hide-sm" href={shop}>{selectedStore ? 'Order now' : 'Find a store'}</a>
-          <div className="profile-menu-wrap">
-            <button className="profile-toggle" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((value) => !value)}>
-              <span className="profile-icon" aria-hidden>◎</span><span className="profile-label">Profile</span><span className="profile-chevron" aria-hidden>⌄</span>
-            </button>
-            {profileOpen && (
-              <div className="profile-menu" ref={profileMenu} role="menu">
-                <span className="profile-menu-title">Your account</span>
-                <a href="#/orders" role="menuitem" onClick={() => setProfileOpen(false)}>My Orders</a>
-                {!user && <a href="#/login?mode=register" role="menuitem" onClick={() => setProfileOpen(false)}>Create profile</a>}
-                {user ? (
+          {user ? (
+            <div className="profile-menu-wrap">
+              <button className="profile-toggle" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((value) => !value)}>
+                <span className="profile-avatar" aria-hidden>{(user.name || user.email || '?')[0].toUpperCase()}</span>
+                <span className="profile-label">{user.name.split(' ')[0] || 'Account'}</span><span className="profile-chevron" aria-hidden>⌄</span>
+              </button>
+              {profileOpen && (
+                <div className="profile-menu" ref={profileMenu} role="menu">
+                  <span className="profile-menu-title">{ROLE_LABEL[user.role]}</span>
+                  {user.role === 'customer' && <a href="#/orders" role="menuitem" onClick={() => setProfileOpen(false)}>My Orders</a>}
+                  {user.role === 'owner' && <a href="#/owner" role="menuitem" onClick={() => setProfileOpen(false)}>Dashboard</a>}
+                  {user.role === 'owner' && <a href="#/owner?tab=storefront" role="menuitem" onClick={() => setProfileOpen(false)}>Storefront</a>}
+                  {user.role === 'coordinator' && <a href="#/coordinator" role="menuitem" onClick={() => setProfileOpen(false)}>Coordinator</a>}
+                  {user.role === 'admin' && <a href="#/admin" role="menuitem" onClick={() => setProfileOpen(false)}>Head Office</a>}
                   <button role="menuitem" onClick={() => { setProfileOpen(false); logout(); go('/') }}>Sign out</button>
-                ) : (
-                  <a href="#/login" role="menuitem" onClick={() => setProfileOpen(false)}>Sign in</a>
-                )}
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="auth-actions">
+              <a className="auth-signin hide-sm" href="#/get-started?signin=1">Sign in</a>
+              <a className="btn btn-gold btn-sm" href="#/get-started">Get started</a>
+            </div>
+          )}
           <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><span /><span /><span /></button>
         </div>
       </div>
@@ -150,7 +156,7 @@ export function Footer() {
         </div>
         <div>
           <h4>Our stores</h4>
-          {db.stores.filter((s) => s.active).map((s) => <a key={s.id} href={`#/store/${s.id}`}>{s.area}</a>)}
+          {db.stores.filter((s) => s.active).map((s) => <a key={s.id} href={`#/store/${s.id}/shop`}>{s.area}</a>)}
         </div>
         <div>
           <h4>Pickup hours</h4>

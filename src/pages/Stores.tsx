@@ -1,19 +1,9 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useApp, go, useRoute } from '../state'
-import { CATEGORIES, CATEGORY_IMAGES, IMG, PICKUP_WINDOWS, isWindowAvailable } from '../data'
+import { IMG } from '../data'
 import type { Store } from '../data'
-import { Empty, Img, PageHero, SectionHead } from '../components/ui'
-import { ProductRail } from './Shop'
-import type { Category } from '../data'
-
-const RAIL_COPY: Record<Category, [string, string]> = {
-  Beef: ['Beef worth the grill', 'Steaks, cubes and mince, hand-cut at the counter.'],
-  Goat: ['Tender goat', 'Curry cut and leg, cleaned the way you like.'],
-  Lamb: ['Lamb for the table', 'Chops and shoulder for roasts, pulao and the grill.'],
-  Chicken: ['Everyday chicken', 'Whole, curry cut or boneless, fresh daily.'],
-  Fish: ['From the water', 'Filleted, steaked or whole, scaled to order.'],
-}
+import { Empty, Img, PageHero } from '../components/ui'
 
 const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`
 
@@ -32,7 +22,7 @@ export function StoreSelect() {
   const choose = (id: string) => {
     if (db.cart.length && selectedStore && selectedStore.id !== id && !confirm('Switching stores will empty your cart. Continue?')) return
     selectStore(id)
-    go(next === 'shop' ? `/store/${id}/shop${category ? `?cat=${encodeURIComponent(category)}` : ''}` : `/store/${id}`)
+    go(`/store/${id}/shop${next === 'shop' && category ? `?cat=${encodeURIComponent(category)}` : ''}`)
   }
   return (
     <>
@@ -95,70 +85,4 @@ export function StoreGate({ storeId, children }: { storeId: string; children: (s
     )
   }
   return <>{children(store)}</>
-}
-
-export function StoreHome({ store }: { store: Store }) {
-  const { db, isAvailable } = useApp()
-  const products = db.products.filter((p) => isAvailable(store.id, p.id))
-  const featured = products.filter((p) => p.tag).concat(products.filter((p) => !p.tag)).slice(0, 8)
-  const nextWindow = PICKUP_WINDOWS.findIndex((_, i) => isWindowAvailable(i))
-
-  return (
-    <>
-      <PageHero eyebrow="Your store" title={store.area} image={store.image}>
-        <p className="hero-sub">{store.address} · {hourLabel(store.openHour)} – {hourLabel(store.closeHour)}</p>
-        <div className="hero-actions">
-          <a className="btn btn-outline" href={`#/store/${store.id}/shop`}>Shop all products</a>
-          <a className="btn btn-ghost" href="#/stores">Change store</a>
-        </div>
-      </PageHero>
-
-      {store.paused && (
-        <div className="notice notice-warn container">This store has temporarily paused new orders due to high demand. You can still browse; checkout will reopen shortly.</div>
-      )}
-
-      <section className="info-strip">
-        <div className="container info-strip-inner">
-          <div><span className="eyebrow">Next pickup</span><strong>{nextWindow >= 0 ? `Today, ${PICKUP_WINDOWS[nextWindow].label}` : 'Tomorrow from 10 AM'}</strong></div>
-          <div><span className="eyebrow">Available today</span><strong>{products.length} products</strong></div>
-          <div><span className="eyebrow">Payment</span><strong>Pay in store at pickup</strong></div>
-          <div><span className="eyebrow">Call the store</span><strong>{store.phone}</strong></div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <SectionHead eyebrow="The counter" title="Shop by Category" center />
-          <div className="cat-cards">
-            {CATEGORIES.map((c) => (
-              <a key={c} href={`#/store/${store.id}/shop?cat=${c}`} className="cat-card">
-                <div className="cat-card-img"><Img src={CATEGORY_IMAGES[c]} alt={c} /></div>
-                <span className="cat-card-label">{c}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section-shelf">
-        <div className="container">
-          <ProductRail
-            title="Butcher's Picks"
-            text="Hand-selected favourites, cut fresh the day you order."
-            link={`#/store/${store.id}/shop`} linkLabel="Shop all"
-            products={featured} storeId={store.id}
-          />
-          {CATEGORIES.map((c) => (
-            <ProductRail
-              key={c}
-              title={RAIL_COPY[c][0]}
-              text={RAIL_COPY[c][1]}
-              link={`#/store/${store.id}/shop?cat=${c}`} linkLabel={`All ${c.toLowerCase()}`}
-              products={products.filter((p) => p.category === c)} storeId={store.id}
-            />
-          ))}
-        </div>
-      </section>
-    </>
-  )
 }

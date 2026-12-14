@@ -11,17 +11,21 @@ export function ProductCard({ product: p, storeId }: { product: Product; storeId
     <a href={href} className="product-card">
       <div className="product-card-img">
         <Img src={p.image} alt={p.name} />
-        {p.tag && <span className="product-tag">{p.tag}</span>}
-        <span className="product-pack">{min === max ? kg(min) : `${kg(min)} – ${kg(max)}`}</span>
+        <div className="product-badges">
+          {p.tag && <span className="product-tag">{p.tag}</span>}
+          <span className="product-tag product-tag-alt">Subscribable</span>
+        </div>
       </div>
       <div className="product-card-body">
-        <h3>{p.name}</h3>
-        <p className="product-sub">{p.cuts.slice(0, 2).join(' · ')}{p.cuts.length > 2 ? ` +${p.cuts.length - 2} more` : ''}</p>
-        <div className="product-price">
-          <strong>{money(p.pricePerKg)}</strong><span>/ kg</span>
+        <div className="product-title-row">
+          <h3>{p.name}</h3>
+          <strong className="product-price-tag">{money(p.pricePerKg)}<small>/kg</small></strong>
         </div>
-        <p className="product-unit"><b>{money(p.pricePerKg / 10)}</b> per 100g · from {money(p.pricePerKg * min)}</p>
-        <span className="product-cta">+ Select options</span>
+        <p className="product-sub">{p.cuts.slice(0, 2).join(' · ')}{p.cuts.length > 2 ? ` +${p.cuts.length - 2} more` : ''} · {money(p.pricePerKg / 10)} per 100g</p>
+        <div className="product-actions">
+          <span className="product-weight">{min === max ? kg(min) : `${kg(min)}–${kg(max)}`}</span>
+          <span className="product-cta">+ Add to Box</span>
+        </div>
       </div>
     </a>
   )
@@ -115,14 +119,6 @@ export function Collection({ store }: { store: Store }) {
           </div>
         </div>
       </section>
-
-      <nav className="shop-subnav" aria-label="Shop categories">
-        <div className="container shop-subnav-inner">
-          <span className="shop-subnav-label">Shop by</span>
-          <a className={!cat ? 'active' : ''} href={`#/store/${store.id}/shop`}>All products</a>
-          {CATEGORIES.map((c) => <a key={c} className={cat === c ? 'active' : ''} href={`#/store/${store.id}/shop?cat=${c}`}>{c}</a>)}
-        </div>
-      </nav>
 
       <section className="section-tight">
         <div className="container collection">

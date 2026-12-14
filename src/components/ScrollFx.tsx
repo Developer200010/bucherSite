@@ -60,7 +60,7 @@ export default function ScrollFx({ routeKey }: { routeKey: string }) {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // 1) Text groups — children rise in sequence
         gsap.utils.toArray<HTMLElement>(TEXT_GROUPS).forEach((group) => {
-          if (group.closest('.story')) return // How-it-works has its own timeline
+          if (group.closest('.story, .owner-dash, .onb, .get-started')) return // these screens run their own timelines
           const kids = Array.from(group.children) as HTMLElement[]
           if (!kids.length) return
           gsap.from(kids, {
@@ -78,7 +78,7 @@ export default function ScrollFx({ routeKey }: { routeKey: string }) {
         })
 
         // 2) Cards & blocks — batched stagger
-        const items = gsap.utils.toArray<HTMLElement>(BATCH_ITEMS).filter((el) => !el.closest('.story, .modal'))
+        const items = gsap.utils.toArray<HTMLElement>(BATCH_ITEMS).filter((el) => !el.closest('.story, .modal, .owner-dash, .onb, .get-started'))
         if (items.length) {
           gsap.set(items, { autoAlpha: 0, y: 46 })
           ScrollTrigger.batch(items, {
