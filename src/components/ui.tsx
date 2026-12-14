@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useApp, go } from '../state'
 import { STATUS_TONE } from '../data'
 import type { OrderStatus } from '../data'
+import { SearchTrigger } from './Search'
 
 /** Image with graceful fallback if a remote photo fails to load. */
 export function Img({ src, alt, className }: { src: string; alt: string; className?: string }) {
@@ -88,7 +89,6 @@ export function Header() {
   const links: [string, string][] = [
     ['Home', '#/'],
     ['Stores', '#/stores'],
-    ['Shop', shop],
   ]
   if (user?.role === 'coordinator') links.push(['Coordinator', '#/coordinator'])
   if (user?.role === 'admin') links.push(['Head Office', '#/admin'])
@@ -103,6 +103,7 @@ export function Header() {
           {!user && <a href="#/get-started" className="nav-only-mobile">Get started</a>}
         </nav>
         <div className="header-actions">
+          <SearchTrigger />
           <a className="cart-btn" href="#/cart" aria-label={`Cart, ${count} items`}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
             {count > 0 && <span className="cart-count">{count}</span>}
