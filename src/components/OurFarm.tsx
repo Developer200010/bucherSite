@@ -5,7 +5,7 @@ import farm1 from '../assets/farm-img/farm-1.webp'
 import farm2 from '../assets/farm-img/farm-2.webp'
 import farm3 from '../assets/farm-img/farm-3.webp'
 import farm4 from '../assets/farm-img/farm-4.webp'
-import { Img, Stars } from './ui'
+import { Img } from './ui'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -90,7 +90,6 @@ export default function OurFarm({ shopHref }: Props) {
             .addLabel(`s${i}`)
         }
         tl.to({}, { duration: 0.4 }) // short hold on the last slide before unpinning
-        tl.fromTo(q('.farm-progress-fill'), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: tl.duration() }, 0)
 
         tlRef.current = tl
         return () => { tlRef.current = null }
@@ -126,13 +125,11 @@ export default function OurFarm({ shopHref }: Props) {
           <div className="farm-head">
             <span className="eyebrow">Where it begins</span>
             <h2 className="display">From Our Farm</h2>
-            <Stars />
           </div>
 
           <div className="farm-texts">
             {SLIDES.map((s, i) => (
               <article key={s.n} className={`farm-text ${i === active ? 'on' : ''}`} aria-hidden={i !== active}>
-                <span className="farm-count">{s.n} <em>/ 0{SLIDES.length}</em></span>
                 <h3 className="farm-title">{s.title}</h3>
                 <p>{s.text}</p>
               </article>
@@ -141,7 +138,6 @@ export default function OurFarm({ shopHref }: Props) {
 
           <div className="farm-foot">
             <div className="farm-progress" role="tablist" aria-label="Farm story">
-              <div className="farm-progress-track"><span className="farm-progress-fill" /></div>
               {SLIDES.map((s, i) => (
                 <button key={s.n} role="tab" aria-selected={active === i} className={`farm-node ${i <= active ? 'done' : ''} ${active === i ? 'current' : ''}`} onClick={() => goTo(i)}>
                   <span className="farm-node-dot" />

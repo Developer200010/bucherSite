@@ -1,6 +1,6 @@
 import { useApp } from '../state'
 import { HOME_CATEGORY_CARDS, PICKUP_WINDOWS } from '../data'
-import { Img, SectionHead, Stars } from '../components/ui'
+import { Img, SectionHead } from '../components/ui'
 import HowItWorks from '../components/HowItWorks'
 import OurFarm from '../components/OurFarm'
 import OurStory from '../components/OurStory'
@@ -59,7 +59,6 @@ export default function Home() {
         <div className="hero-inner">
           <div key={slide} className="hero-copy">
             <h1 className="display-xl">{SLIDES[slide].title[0]}<br />{SLIDES[slide].title[1]}</h1>
-            <Stars />
             <p className="hero-sub">{SLIDES[slide].sub}</p>
           </div>
           <div className="hero-actions">
@@ -152,7 +151,6 @@ export default function Home() {
         <div className="hero-overlay" />
         <div className="cta-inner">
           <h2 className="display-lg">Skip the Queue</h2>
-          <Stars />
           <p className="hero-sub">Order ahead and collect fresh from the counter.</p>
           <a className="btn btn-gold" href={shopHref}>Start your order</a>
         </div>

@@ -7,10 +7,10 @@ import type { OrderStatus } from '../data'
 import { SearchTrigger } from './Search'
 
 /** Image with graceful fallback if a remote photo fails to load. */
-export function Img({ src, alt, className }: { src: string; alt: string; className?: string }) {
+export function Img({ src, alt, className, eager }: { src: string; alt: string; className?: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false)
   if (failed) return <div className={`img-fallback ${className ?? ''}`} role="img" aria-label={alt}><span>{alt}</span></div>
-  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />
+  return <img src={src} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
 export function Logo({ small }: { small?: boolean }) {
@@ -25,16 +25,11 @@ export function Logo({ small }: { small?: boolean }) {
   )
 }
 
-export function Stars() {
-  return <div className="stars" aria-hidden>★ ★ ★</div>
-}
-
 export function SectionHead({ eyebrow, title, text, center }: { eyebrow?: string; title: string; text?: string; center?: boolean }) {
   return (
     <div className={`section-head ${center ? 'center' : ''}`}>
       {eyebrow && <span className="eyebrow">{eyebrow}</span>}
       <h2 className="display">{title}</h2>
-      {center && <Stars />}
       {text && <p className="muted">{text}</p>}
     </div>
   )
@@ -401,7 +396,6 @@ export function PageHero({ title, eyebrow, image, children }: { title: string; e
       <div className="container page-hero-inner">
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1 className="display-lg">{title}</h1>
-        <Stars />
         {children}
       </div>
     </section>

@@ -7,7 +7,7 @@ import step2 from '../assets/booking-jou/step-2.webp'
 import step3 from '../assets/booking-jou/step-3.webp'
 import step4 from '../assets/booking-jou/step-4.webp'
 import step5 from '../assets/booking-jou/step-5.webp'
-import { Img, Stars } from './ui'
+import { Img } from './ui'
 
 gsap.registerPlugin(ScrollTrigger)
 // Avoid re-layout jumps when the mobile address bar shows/hides while pinned
@@ -149,8 +149,6 @@ export default function HowItWorks() {
         tl.to({}, { duration: 0.4 }) // short hold on the final step before unpinning
         // Progress bar tracks the whole timeline
         tl.fromTo(q('.story-progress-fill'), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: tl.duration() }, 0)
-        // Parallax on the giant outline number
-        tl.fromTo(q('.story-bignum'), { yPercent: 20 }, { yPercent: -20, ease: 'none', duration: tl.duration() }, 0)
 
         tlRef.current = tl
         return () => { tlRef.current = null }
@@ -165,7 +163,7 @@ export default function HowItWorks() {
         })
         cards.forEach((card, i) => {
           // content rises in as the card arrives
-          gsap.from(card.querySelectorAll('.story-count, .story-title, p, .story-chip-m'), {
+          gsap.from(card.querySelectorAll('.story-title, p, .story-chip-m'), {
             y: 30, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out',
             scrollTrigger: { trigger: card, start: 'top 75%' },
           })
@@ -210,7 +208,6 @@ export default function HowItWorks() {
           <div className="story-intro">
             <span className="eyebrow">Simple ordering</span>
             <h2 className="display">How It Works</h2>
-            <Stars />
           </div>
 
           <div className="story-progress" role="tablist" aria-label="Ordering steps">
@@ -227,7 +224,6 @@ export default function HowItWorks() {
             {STEPS.map((s) => (
               <article key={s.n} className="story-text">
                 <div className="story-text-img"><Img src={s.img} alt="" /><div className="story-chip-m">{s.chip}</div></div>
-                <span className="story-count">{s.n} <em>/ 0{STEPS.length}</em></span>
                 <h3 className="story-title">{s.title}</h3>
                 <p className="muted">{s.text}</p>
               </article>
@@ -236,9 +232,6 @@ export default function HowItWorks() {
         </div>
 
         <div className="story-right">
-          <div className="story-bignum" aria-hidden>
-            {STEPS.map((s, i) => <span key={s.n} className={active === i ? 'on' : ''}>{s.n}</span>)}
-          </div>
           <div className="story-frame">
             {STEPS.map((s) => (
               <div key={s.n} className="story-img"><Img src={s.img} alt={s.title} /></div>

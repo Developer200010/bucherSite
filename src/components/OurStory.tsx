@@ -29,39 +29,41 @@ const CHAPTERS: Chapter[] = [
 
 const N = CHAPTERS.length
 
-// resting pose of a card by its distance from the front of the deck
-const pose = (k: number) => {
-  if (k === 0) return { x: 0, y: 0, rotate: 0, scale: 1, autoAlpha: 1, zIndex: 10 }
-  if (k === 1) return { x: 26, y: -14, rotate: 4, scale: 0.94, autoAlpha: 1, zIndex: 9 }
-  if (k === 2) return { x: -22, y: -26, rotate: -4, scale: 0.88, autoAlpha: 1, zIndex: 8 }
-  return { x: 0, y: -34, rotate: 0, scale: 0.82, autoAlpha: 0, zIndex: 1 }
-}
-
 export default function OurStory() {
   const root = useRef<HTMLElement>(null)
-  const cards = useRef<HTMLElement[]>([])
-  const prev = useRef(0)
-  const ready = useRef(false)
+  const slides = useRef<HTMLElement[]>([])
+  const pos = useRef({ p: 0 }) // continuous slider position; slide i sits at (i - p) * 100%
   const [active, setActive] = useState(0)
+  const activeRef = useRef(0)
   const [inView, setInView] = useState(false)
   const [paused, setPaused] = useState(false)
   const [reduced, setReduced] = useState(false)
 
-  // intro reveal + initial deck layout
+  // place every slide for a given position; the photo inside drifts slower for a parallax feel
+  const layout = (p: number) => {
+    const wrap = gsap.utils.wrap(-100, (N - 1) * 100)
+    slides.current.forEach((sl, i) => {
+      const x = wrap((i - p) * 100)
+      gsap.set(sl, { xPercent: x })
+      const img = sl.querySelector('img, .img-fallback')
+      if (img) gsap.set(img, { xPercent: -x * 0.22 })
+    })
+  }
+
+  // initial layout + intro reveal
   useLayoutEffect(() => {
     const el = root.current
     if (!el) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setReduced(reduce)
     const ctx = gsap.context(() => {
-      cards.current.forEach((c, i) => gsap.set(c, pose((i - 0 + N) % N)))
-      ready.current = true
+      layout(0)
       if (reduce) return
       gsap.from('.ostory-copy > *', {
         y: 40, autoAlpha: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 75%' },
       })
-      gsap.from('.ostory-deck', {
+      gsap.from('.ostory-slider', {
         x: 80, autoAlpha: 0, duration: 1.1, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 75%' },
       })
@@ -69,37 +71,33 @@ export default function OurStory() {
     return () => ctx.revert()
   }, [])
 
-  // animate the deck and the caption whenever the chapter changes
+  // slide to a chapter by the shortest way round; the text switches as the new photo passes halfway
+  const goTo = (target: number) => {
+    const cur = activeRef.current
+    let delta = target - cur
+    if (delta > N / 2) delta -= N
+    if (delta < -N / 2) delta += N
+    if (delta === 0) return
+    const to = Math.round(pos.current.p) + delta
+    gsap.killTweensOf(pos.current)
+    if (reduced) { pos.current.p = to; layout(to); activeRef.current = ((to % N) + N) % N; setActive(activeRef.current); return }
+    gsap.to(pos.current, {
+      p: to, duration: 1.1, ease: 'power3.inOut',
+      onUpdate: () => {
+        layout(pos.current.p)
+        const idx = (((Math.round(pos.current.p)) % N) + N) % N
+        if (idx !== activeRef.current) { activeRef.current = idx; setActive(idx) }
+      },
+    })
+  }
+
+  // caption animation whenever the chapter changes
   useLayoutEffect(() => {
     const el = root.current
-    if (!el || !ready.current) return
-    const from = prev.current
-    prev.current = active
+    if (!el || reduced) return
     const ctx = gsap.context(() => {
-      const dur = reduced ? 0 : 1
-      cards.current.forEach((c, i) => {
-        const k = (i - active + N) % N
-        gsap.killTweensOf(c)
-        if (i === from && from !== active) {
-          // the old front card flies off, then slips to the back of the deck
-          gsap.timeline()
-            .set(c, { zIndex: 11 })
-            .to(c, { x: 120, y: 30, rotate: 14, autoAlpha: 0, duration: 0.7 * dur, ease: 'power3.in' })
-            .set(c, pose(k))
-        } else {
-          gsap.to(c, { ...pose(k), duration: 0.9 * dur, ease: 'power3.out', delay: i === active ? 0.25 * dur : 0 })
-        }
-      })
-      // slow settle on the new front photo
-      const img = cards.current[active]?.querySelector('img, .img-fallback')
-      if (img && !reduced) gsap.fromTo(img, { scale: 1.18 }, { scale: 1, duration: 2.4, ease: 'power2.out' })
-
-      if (!reduced) {
-        // caption: label and sentence rise out of a mask, number counts over
-        gsap.fromTo('.ostory-label', { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: 'power3.out' })
-        gsap.fromTo('.ostory-text', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, delay: 0.12, ease: 'power3.out' })
-        gsap.fromTo('.ostory-num', { y: -16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out' })
-      }
+      gsap.fromTo('.ostory-label', { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: 'power3.out' })
+      gsap.fromTo('.ostory-text', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, delay: 0.1, ease: 'power3.out' })
     }, el)
     return () => ctx.revert()
   }, [active, reduced])
@@ -117,8 +115,9 @@ export default function OurStory() {
   const running = inView && !paused && !reduced
   useEffect(() => {
     if (!running) return
-    const t = setTimeout(() => setActive((a) => (a + 1) % N), AUTO_MS)
+    const t = setTimeout(() => goTo((activeRef.current + 1) % N), AUTO_MS)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, active])
 
   // progress line restarts every chapter and doubles as the visual timer
@@ -148,7 +147,6 @@ export default function OurStory() {
           <h2 className="display">A Neighbourhood<br />Halal Butcher</h2>
 
           <div className="ostory-chapter" aria-live="polite">
-            <span className="ostory-num">0{active + 1}<em> / 0{N}</em></span>
             <div className="ostory-label-mask"><h3 className="ostory-label">{c.label}</h3></div>
             <p className="ostory-text muted">{c.text}</p>
           </div>
@@ -156,17 +154,17 @@ export default function OurStory() {
           <div className="ostory-bar"><span className="ostory-bar-fill" /></div>
           <div className="ostory-dots" role="tablist" aria-label="Our story photos">
             {CHAPTERS.map((ch, i) => (
-              <button key={ch.label} role="tab" aria-selected={i === active} aria-label={ch.label} className={i === active ? 'on' : ''} onClick={() => setActive(i)} />
+              <button key={ch.label} role="tab" aria-selected={i === active} aria-label={ch.label} className={i === active ? 'on' : ''} onClick={() => goTo(i)} />
             ))}
           </div>
 
           <a className="link-underline" href="#/stores">Discover our stores</a>
         </div>
 
-        <div className="ostory-deck">
+        <div className="ostory-slider">
           {CHAPTERS.map((ch, i) => (
-            <figure key={ch.label} className="ostory-card" ref={(n) => { if (n) cards.current[i] = n }}>
-              <Img src={ch.img} alt={ch.alt} />
+            <figure key={ch.label} className="ostory-slide" ref={(n) => { if (n) slides.current[i] = n }}>
+              <Img src={ch.img} alt={ch.alt} eager />
             </figure>
           ))}
         </div>
