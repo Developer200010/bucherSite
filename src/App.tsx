@@ -1,5 +1,5 @@
 import { AppProvider, useRoute } from './state'
-import { Footer, Header, Toasts, TopBar, Empty, TextSizeControl, FontPicker } from './components/ui'
+import { Footer, Header, Toasts, TopBar, Empty, TextSizeControl, FontPicker, ThemePicker } from './components/ui'
 import Home from './pages/Home'
 import { GetStarted, Login, OwnerLogin, StaffLogin } from './pages/Auth'
 import OwnerOnboarding from './pages/OwnerOnboarding'
@@ -54,6 +54,7 @@ function Shell() {
       <Toasts />
       <TextSizeControl />
       <FontPicker />
+      <ThemePicker />
       <ScrollFx routeKey={`${path}?${query.toString()}`} />
     </>
   )

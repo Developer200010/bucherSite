@@ -299,6 +299,65 @@ export function FontPicker() {
   )
 }
 
+const THEME_KEY = 'iqbal-foods-theme'
+const THEME_OPTIONS = [
+  { id: 'noir', name: 'Heritage Noir', description: 'Charcoal & gold — the original dry-aged look', swatch: ['#0f0d0b', '#1b1714', '#c8a165'], meta: '#0f0d0b' },
+  { id: 'emerald', name: 'Zabiha Emerald', description: 'Deep halal green & brass', swatch: ['#0c1612', '#14241e', '#c9a45c'], meta: '#0c1612' },
+  { id: 'paper', name: "Butcher's Paper", description: 'Warm cream & oxblood, classic counter', swatch: ['#f6f1e8', '#fffdf9', '#8e2a22'], meta: '#f6f1e8' },
+  { id: 'market', name: 'Market Fresh', description: 'Clean white & fresh red, app-style', swatch: ['#ffffff', '#f6f6f3', '#d1253a'], meta: '#ffffff' },
+]
+
+/** Floating colour-theme switcher; the choice is stored and applied to every page via data-theme. */
+export function ThemePicker() {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(THEME_KEY)
+    return THEME_OPTIONS.some((t) => t.id === saved) ? saved! : THEME_OPTIONS[0].id
+  })
+
+  useEffect(() => {
+    const theme = THEME_OPTIONS.find((t) => t.id === selected) ?? THEME_OPTIONS[0]
+    document.documentElement.dataset.theme = theme.id
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.meta)
+    localStorage.setItem(THEME_KEY, theme.id)
+  }, [selected])
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
+  return (
+    <>
+      <button className="theme-picker-trigger" type="button" onClick={() => setOpen(true)} aria-label="Choose colour theme" title="Choose colour theme">
+        <span className="theme-dot" aria-hidden="true" /><span>Theme</span>
+      </button>
+      {open && (
+        <div className="font-dialog-backdrop" role="presentation" onClick={() => setOpen(false)}>
+          <section className="font-dialog" role="dialog" aria-modal="true" aria-labelledby="theme-dialog-title" onClick={(event) => event.stopPropagation()}>
+            <div className="font-dialog-head">
+              <div><span className="eyebrow">Personalise your experience</span><h2 id="theme-dialog-title">Choose a theme</h2></div>
+              <button className="icon-btn" type="button" onClick={() => setOpen(false)} aria-label="Close theme picker">×</button>
+            </div>
+            <p className="font-dialog-copy">Pick a colour palette for the entire Iqbal Foods website.</p>
+            <div className="font-options">
+              {THEME_OPTIONS.map((theme) => (
+                <button key={theme.id} type="button" className={`font-option theme-option ${selected === theme.id ? 'selected' : ''}`} onClick={() => { setSelected(theme.id); setOpen(false) }}>
+                  <span className="theme-swatch" aria-hidden="true">{theme.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+                  <span className="font-option-meta"><strong>{theme.name}</strong><small>{theme.description}</small></span>
+                  {selected === theme.id && <span className="font-option-check" aria-label="Selected">✓</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  )
+}
+
 export function StatusBadge({ status }: { status: OrderStatus }) {
   return <span className={`badge badge-${STATUS_TONE[status]}`}>{status}</span>
 }
